@@ -1,6 +1,5 @@
 <% content_for :title, "#{@task.title} | タスク詳細" %>
 <% priority_label = task_priority_options.key(@task.priority) || "未設定" %>
-<% from_top = params[:from] == "top" %>
 
 <article class="task-detail" data-priority="<%= @task.priority %>">
   <header class="task-detail-heading">
@@ -65,8 +64,7 @@
   </dl>
 
   <div class="task-detail-actions">
-    <%= link_to "戻る", (from_top ? root_path : tasks_path), class: "task-detail-back",
-        aria: { label: from_top ? "Top画面に戻る" : "タスク一覧に戻る" } %>
+    <%= link_to "戻る", @back_path, class: "task-detail-back", aria: { label: @back_label } %>
     <% unless @task.completed? %>
       <%= button_to "完了にする", task_path(@task), method: :patch,
           params: { task: { status: "completed" } }, class: "primary-action" %>
