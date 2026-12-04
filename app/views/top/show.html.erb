@@ -34,11 +34,11 @@
       <p>今日　<time datetime="<%= @now.to_date.iso8601 %>"><%= top_date_label(@now) %></time></p>
       <p>今の時刻　<time datetime="<%= @now.iso8601 %>"><%= @now.strftime("%-H:%M") %></time></p>
     </div>
-    <%= link_to "履歴", root_path(history: 1), class: "top-history" %>
+    <%= link_to "履歴", history_path(params.permit(:q).compact_blank), class: "top-history" %>
   </div>
 
-  <% if @mode != :today %>
-    <%= link_to (@mode == :search ? "条件をクリア" : "今日の予定に戻る"), root_path, class: "top-reset" %>
+  <% if @mode == :search %>
+    <%= link_to "条件をクリア", root_path, class: "top-reset" %>
   <% end %>
   <% @sections.each do |heading, tasks| %>
     <section class="top-section">
