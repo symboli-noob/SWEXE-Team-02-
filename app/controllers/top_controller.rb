@@ -1,12 +1,11 @@
 class TopController < ApplicationController
   def show
-    @now = Time.current
     filters = params.permit(:q, :priority, :completion, :sort)
+    return redirect_to history_path(filters.slice(:q).compact_blank) if params[:history] == "1"
 
-    if params[:history] == "1"
-      @mode = :history
-      @sections = [["完了した予定", Task.history(params[:q])]]
-    elsif params[:search] == "1" || filters.values.any?(&:present?)
+    @now = Time.current
+
+    if params[:search] == "1" || filters.values.any?(&:present?)
       @mode = :search
       @sections = [["検索結果", Task.search(filters)]]
     else

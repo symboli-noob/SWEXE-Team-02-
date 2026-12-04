@@ -1,0 +1,95 @@
+.history-tools {
+  padding-bottom: 0.7rem;
+  border-bottom: 2px solid #344953;
+}
+
+.history-screen h1 {
+  margin: 0.65rem 0;
+}
+
+.history-day {
+  margin-bottom: 0.8rem;
+  border: 1px solid #85969e;
+  border-radius: 0.4rem;
+}
+
+.history-day h2 {
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: #e9edef;
+  font-size: 1.05rem;
+}
+
+.history-entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-entry {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.8rem;
+  padding: 0.3rem 0.5rem;
+  border-top: 1px solid #a9b6bc;
+  color: inherit;
+  text-decoration: none;
+}
+
+.history-time, .history-status { text-align: center; }
+.history-time { font-variant-numeric: tabular-nums; }
+.history-title, .history-status {
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.3rem;
+}
+
+.history-title { background: #edf1f2; font-weight: 650; }
+.history-title[data-priority="high"] { background: #ffdddd; }
+.history-title[data-priority="medium"] { background: #fff0bd; }
+.history-title[data-priority="low"] { background: #dcecf9; }
+.history-status { background: #e8edef; white-space: nowrap; }
+.history-entry:is(:hover, :focus-visible) .history-title { text-decoration: underline; }
+.history-entry:focus-visible { outline-offset: -3px; }
+
+/* 読み上げでもタスク名の背景色が表す優先度を伝える。 */
+.history-priority {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.history-empty {
+  padding: 0.8rem;
+  background: #f2f5f6;
+}
+
+.history-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.6rem;
+  padding: 0.3rem 0.85rem;
+  border: 2px solid #596d77;
+  border-radius: 0.4rem;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.history-back:is(:hover, :focus-visible) { background: #eef3f4; }
+
+@media (max-width: 26rem) {
+  .history-entry {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.25rem;
+    padding-inline: 0.3rem;
+  }
+
+  .history-title, .history-status { padding-inline: 0.25rem; }
+}

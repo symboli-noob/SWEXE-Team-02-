@@ -9,6 +9,11 @@ class TasksController < ApplicationController
 
   def show
     @task = Task.find(params[:id])
+    @back_path, @back_label = case params[:from]
+    when "history" then [history_path(params.permit(:q).compact_blank), "履歴に戻る"]
+    when "top" then [root_path, "Top画面に戻る"]
+    else [tasks_path, "タスク一覧に戻る"]
+    end
   end
 
   def edit
