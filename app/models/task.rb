@@ -11,11 +11,23 @@ class Task < ApplicationRecord
   # 優先度が未設定の旧データは、その値を保ったまま状態を変更できる。
   validates :priority, presence: true, if: -> { new_record? || will_save_change_to_priority? }
 
-  def self.search(filters)
-    tasks = all
-    if (title = filters[:q].to_s.strip).present?
-      tasks = tasks.where("title LIKE ? ESCAPE '!'", "%#{sanitize_sql_like(title, "!")}%")
+  before_save :record_completion_time, if: :will_save_change_to_status?
+
+  scope :matching_title, ->(query) {
+    title = query.to_s.strip
+    if title.present?
+      where("title LIKE ? ESCAPE '!'", "%#{sanitize_sql_like(title, "!")}%")
     end
+  }
+
+  # Keep legacy completed tasks with an unknown completion time at the end.
+  # The history screen can group these records under "完了日時不明".
+  def self.history(query = nil)
+    completed.matching_title(query).order(arel_table[:completed_at].desc.nulls_last, id: :desc)
+  end
+
+  def self.search(filters)
+    tasks = matching_title(filters[:q])
     tasks = tasks.where(priority: filters[:priority]) if priorities.key?(filters[:priority])
     case filters[:completion]
     when "complete"   then tasks = tasks.completed
@@ -30,5 +42,11 @@ class Task < ApplicationRecord
     return "タスク名" if attr.to_s == "title"
     return "状態" if attr.to_s == "status"
     super
+  end
+
+  private
+
+  def record_completion_time
+    self.completed_at = completed? ? Time.current : nil
   end
 end
