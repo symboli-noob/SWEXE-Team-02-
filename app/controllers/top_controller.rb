@@ -5,7 +5,7 @@ class TopController < ApplicationController
 
     if params[:history] == "1"
       @mode = :history
-      @sections = [["完了した予定", Task.completed.order(updated_at: :desc, id: :desc)]]
+      @sections = [["完了した予定", Task.history(params[:q])]]
     elsif params[:search] == "1" || filters.values.any?(&:present?)
       @mode = :search
       @sections = [["検索結果", Task.search(filters)]]
