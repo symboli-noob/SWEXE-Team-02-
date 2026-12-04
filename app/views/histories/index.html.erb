@@ -1,0 +1,53 @@
+<% content_for :title, "履歴 | ToDoアプリ" %>
+<% content_for :top_settings, "true" %>
+
+<div class="history-screen">
+  <div class="top-tools top-screen history-tools">
+    <details class="top-settings">
+      <summary>設定</summary>
+      <div class="top-settings-panel"><%= render "shared/font_size" %></div>
+    </details>
+    <%= form_with url: history_path, method: :get, local: true, class: "top-search-row", role: "search" do |f| %>
+      <%= f.search_field :q, value: @query, placeholder: "タスク名", aria: { label: "タスク名で検索" } %>
+      <%= f.submit "検索" %>
+    <% end %>
+  </div>
+
+  <h1>履歴</h1>
+  <% if @history_by_date.empty? %>
+    <p class="history-empty"><%= @query.present? ? "検索に一致する完了済みタスクはありません。" : "完了したタスクはまだありません。" %></p>
+  <% end %>
+
+  <% @history_by_date.each do |date, tasks| %>
+    <section class="history-day">
+      <h2>
+        <% if date %>
+          <time datetime="<%= date.iso8601 %>"><%= date.year %>年<%= top_date_label(date) %></time>
+        <% else %>
+          完了日時不明
+        <% end %>
+      </h2>
+      <ul class="history-entries">
+        <% tasks.each do |task| %>
+          <li>
+            <%= link_to task_path(task, from: "history", q: @query.presence), class: "history-entry" do %>
+              <% if date %>
+                <% time = task.completed_at.in_time_zone %>
+                <time class="history-time" datetime="<%= time.iso8601 %>"><%= time.strftime("%H:%M") %></time>
+              <% else %>
+                <span class="history-time" aria-hidden="true">―</span>
+              <% end %>
+              <span class="history-title" data-priority="<%= task.priority %>"><%= task.title %></span>
+              <span class="history-priority">優先度<%= task_priority_options.key(task.priority) || "未設定" %></span>
+              <span class="history-status">完了</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <%= link_to root_path, class: "history-back" do %>
+    <span aria-hidden="true">←</span> 戻る
+  <% end %>
+</div>
