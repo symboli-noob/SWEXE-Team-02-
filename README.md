@@ -114,10 +114,12 @@ erDiagram
 渡会さんが担当する履歴詳細の `<dl>` 内で、メモの下・状態の上に次を配置します。タスクIDから取得した `@task` を渡してください。
 
 ```erb
-<%= render "tasks/photo_location", task: @task %>
+<%= render "histories/photo_location", task: @task %>
 ```
 
-部品は `app/views/tasks/_photo_location.html.erb`、画像の表示幅は `app/assets/stylesheets/task_photo.css` で定義しています。未登録時は「写真なし」「未設定」を表示します。通常のタスク詳細もこの部品を使います。
+履歴詳細は `app/views/histories/_photo_location.html.erb` を呼び出します。この部品が、受け取ったローカル変数 `task` を `app/views/tasks/_photo_location.html.erb` の共通表示部品へ渡します。通常のタスク詳細も共通表示部品を使います。
+
+画像の表示幅は `app/assets/stylesheets/task_photo.css` で定義しています。未登録時は「写真なし」「未設定」を表示します。
 
 履歴専用の詳細画面・遷移・検索語の保持・完了日時の表示は渡会さんの担当です。この変更では履歴のルートやコントローラーは変更しません。
 
