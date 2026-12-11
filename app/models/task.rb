@@ -1,4 +1,12 @@
 class Task < ApplicationRecord
+  has_one_attached :photo
+
+  PHOTO_CONTENT_TYPES = %w[ image/jpeg image/png image/webp ].freeze
+  MAX_PHOTO_SIZE = 5.megabytes
+
+  validates :location, length: { maximum: 255, message: "は255文字以内で入力してください" }
+  validate :acceptable_photo
+
   enum :priority, {
     low: 0,
     medium: 1,
@@ -41,10 +49,23 @@ class Task < ApplicationRecord
   def self.human_attribute_name(attr, options = {})
     return "タスク名" if attr.to_s == "title"
     return "状態" if attr.to_s == "status"
+    return "写真" if attr.to_s == "photo"
+    return "場所" if attr.to_s == "location"
     super
   end
 
   private
+
+  def acceptable_photo
+    return unless photo.attached?
+
+    unless PHOTO_CONTENT_TYPES.include?(photo.blob.content_type)
+      errors.add(:photo, "はJPEG・PNG・WebP形式を選んでください")
+    end
+    if photo.blob.byte_size > MAX_PHOTO_SIZE
+      errors.add(:photo, "は5MB以下のファイルを選んでください")
+    end
+  end
 
   def record_completion_time
     self.completed_at = completed? ? Time.current : nil

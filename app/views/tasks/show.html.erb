@@ -29,14 +29,7 @@
       <dt>メモ</dt>
       <dd class="task-detail-memo"><%= @task.description.presence || "未設定" %></dd>
     </div>
-    <div class="task-detail-wide">
-      <dt>写真</dt>
-      <dd>写真なし</dd>
-    </div>
-    <div>
-      <dt>場所</dt>
-      <dd>未設定</dd>
-    </div>
+    <%= render "tasks/photo_location", task: @task %>
     <div>
       <dt>通知</dt>
       <dd>未設定</dd>
