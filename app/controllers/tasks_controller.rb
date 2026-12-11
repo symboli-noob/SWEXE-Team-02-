@@ -59,6 +59,6 @@ class TasksController < ApplicationController
   end
 
   def task_params
-    params.require(:task).permit(:title, :description, :scheduled_at, :due_date, :priority)
+    params.require(:task).permit(:title, :description, :scheduled_at, :due_date, :priority, :photo, :location)
   end
 end

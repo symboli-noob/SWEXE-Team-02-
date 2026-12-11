@@ -29,6 +29,26 @@
   </div>
 
   <div class="form-field">
+    <%= f.label :photo, "写真（任意）" %>
+    <% if @task.photo.attached? && @task.photo.persisted? %>
+      <%= image_tag @task.photo, alt: "登録済みの写真", class: "task-photo" %>
+    <% end %>
+    <%= f.file_field :photo, accept: Task::PHOTO_CONTENT_TYPES.join(","), aria: {
+          invalid: @task.errors[:photo].any?,
+          describedby: [ "task_photo_hint", ("task_photo_errors" if @task.errors[:photo].any?) ].compact.join(" ")
+        } %>
+    <p id="task_photo_hint" class="form-hint">JPEG・PNG・WebP、5MB以下。選び直さなければ登録済みの写真を残します。入力エラーで戻った場合は写真を選び直してください。</p>
+  </div>
+
+  <div class="form-field">
+    <%= f.label :location, "場所（任意）" %>
+    <%= f.text_field :location, maxlength: 255, placeholder: "例：近所のスーパー", aria: {
+          invalid: @task.errors[:location].any?,
+          describedby: ("task_location_errors" if @task.errors[:location].any?)
+        } %>
+  </div>
+
+  <div class="form-field">
     <%= f.label :scheduled_at, "予定の開始日時（任意）" %>
     <%= f.datetime_local_field :scheduled_at %>
   </div>
