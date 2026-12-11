@@ -30,7 +30,7 @@
       <ul class="history-entries">
         <% tasks.each do |task| %>
           <li>
-            <%= link_to task_path(task, from: "history", q: @query.presence), class: "history-entry" do %>
+            <%= link_to history_detail_path(task, q: @query.presence), class: "history-entry" do %>
               <% if date %>
                 <% time = task.completed_at.in_time_zone %>
                 <time class="history-time" datetime="<%= time.iso8601 %>"><%= time.strftime("%H:%M") %></time>

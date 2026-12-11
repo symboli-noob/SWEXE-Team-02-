@@ -1,0 +1,57 @@
+<% content_for :title, "#{@task.title} | 履歴詳細" %>
+<% completed_at = @task.completed_at&.in_time_zone %>
+<% clock = completed_at&.strftime("%H:%M") %>
+
+<article class="task-detail history-detail" data-priority="<%= @task.priority %>">
+  <header class="task-detail-heading">
+    <h1>履歴詳細</h1>
+  </header>
+
+  <section class="task-detail-summary" aria-labelledby="history-task-title">
+    <div class="task-detail-date">
+      <% if completed_at %>
+        <span>完了日時　<%= time_tag completed_at.to_date, "#{completed_at.year}年#{top_date_label(completed_at)}" %></span>
+      <% else %>
+        <span>完了日時不明</span>
+      <% end %>
+    </div>
+    <div class="task-detail-title">
+      <% if completed_at %>
+        <%= time_tag completed_at, clock %>
+      <% end %>
+      <h2 id="history-task-title"><%= @task.title %></h2>
+    </div>
+  </section>
+
+  <dl class="task-detail-fields">
+    <div>
+      <dt>メモ</dt>
+      <dd class="task-detail-memo"><%= @task.description.presence || "未設定" %></dd>
+    </div>
+    <% if lookup_context.exists?("photo_location", ["histories"], true) %>
+      <%= render "histories/photo_location", task: @task %>
+    <% else %>
+      <div>
+        <dt>写真</dt>
+        <dd>写真なし</dd>
+      </div>
+      <div>
+        <dt>場所</dt>
+        <dd>未設定</dd>
+      </div>
+    <% end %>
+    <div>
+      <dt>状態</dt>
+      <dd class="history-detail-state">
+        <strong>完了</strong>
+        <% if completed_at %>
+          <%= time_tag completed_at, "#{clock}に完了", class: "history-detail-completed-at" %>
+        <% end %>
+      </dd>
+    </div>
+  </dl>
+
+  <%= link_to history_path(q: @query.presence), class: "history-back" do %>
+    <span aria-hidden="true">←</span> 戻る
+  <% end %>
+</article>
