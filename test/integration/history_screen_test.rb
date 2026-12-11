@@ -27,11 +27,14 @@ class HistoryScreenTest < ActionDispatch::IntegrationTest
 
     matches.each do |task|
       get history_path(q: query)
-      assert_select "a[href*='from=history']", count: 2
-      link = assert_select("a[href=?]", task_path(task, from: "history", q: query)).first
+      assert_select ".history-entry", count: 2
+      link = assert_select("a[href=?]", history_detail_path(task, q: query)).first
       assert_match query, link.text
       assert_match "完了", link.text
       get link["href"]
+      assert_response :success
+      assert_select "h1", text: "履歴詳細"
+      assert_select "h2", text: task.title
       assert_select "dd", text: task.description
       back = assert_select("a[href=?]", history_path(q: query), text: /戻る/).first
       get back["href"]
@@ -45,14 +48,48 @@ class HistoryScreenTest < ActionDispatch::IntegrationTest
 
     task = Task.create!(title: "花に水をやる", status: :completed, scheduled_at: Time.zone.local(2026, 12, 1, 8))
     # Existing rows may have no completion time even after the new column is introduced.
-    task.update_column(:completed_at, nil) if task.has_attribute?(:completed_at)
+    task.update_column(:completed_at, nil)
     get history_path
     assert_select "h2", text: "完了日時不明"
-    row = assert_select("a[href=?]", task_path(task, from: "history")).first
+    row = assert_select("a[href=?]", history_detail_path(task)).first
     assert_select row, "time", count: 0
+
+    get row["href"]
+    assert_response :success
+    assert_includes css_select(".task-detail-summary").text, "完了日時不明"
+    assert_select ".task-detail-memo", text: "未設定"
+    assert_select ".task-detail-summary time, .history-detail-state time", count: 0
+    back = assert_select("a[href=?]", history_path, text: /戻る/).first
+    get back["href"]
+    assert_select "h1", text: "履歴"
 
     get history_path(q: "該当なし")
     assert_select "p", text: "検索に一致する完了済みタスクはありません。"
-    assert_select "a[href*='from=history']", count: 0
+    assert_select ".history-entry", count: 0
+  end
+
+  test "read-only history details show actual Tokyo completion time separately from scheduled time" do
+    task = Task.create!(title: "夜の用事", scheduled_at: Time.zone.local(2026, 12, 3, 8, 45))
+    travel_to Time.utc(2026, 12, 3, 15, 1) do
+      task.update!(status: :completed)
+    end
+
+    get history_detail_path(task)
+    assert_response :success
+    assert_select ".task-detail-summary time[datetime=?]", "2026-12-04", text: "2026年12月4日（金）"
+    assert_select ".task-detail-title time", text: "00:01"
+    assert_select ".history-detail-state", text: /完了\s*00:01に完了/
+    assert_select "a[href=?]", edit_task_path(task), count: 0
+    assert_select "form[action=?]", task_path(task), count: 0
+  end
+
+  test "unfinished and missing tasks have no history detail" do
+    unfinished = [:not_started, :in_progress].map do |status|
+      Task.create!(title: "未完了の用事", status: status)
+    end
+    (unfinished.map(&:id) + [Task.maximum(:id) + 1]).each do |id|
+      get history_detail_path(id)
+      assert_response :not_found
+    end
   end
 end

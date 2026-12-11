@@ -13,14 +13,16 @@ class CompletionHistoryTest < ActionDispatch::IntegrationTest
     assert_redirected_to task_path(task)
     assert_equal completed_at, task.reload.completed_at
     get history_path
-    assert_select "a[href=?] .history-title", task_path(task, from: "history"), text: "変更した予定"
-    assert_select "a[href=?] time", task_path(task, from: "history"), text: "09:00"
+    assert_select "a[href=?] .history-title", history_detail_path(task), text: "変更した予定"
+    assert_select "a[href=?] time", history_detail_path(task), text: "09:00"
 
     patch task_path(task), params: { task: { status: "not_started" } }
     assert_redirected_to root_path
     assert_nil task.reload.completed_at
     get history_path
-    assert_select "a[href=?]", task_path(task, from: "history"), count: 0
+    assert_select "a[href=?]", history_detail_path(task), count: 0
+    get history_detail_path(task)
+    assert_response :not_found
   end
 
   test "legacy history redirects to matching completions grouped at Tokyo midnight" do
@@ -45,7 +47,7 @@ class CompletionHistoryTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     expected_links = [after_midnight, at_midnight, before_midnight, unknown].map do |task|
-      task_path(task, from: "history", q: "買い物")
+      history_detail_path(task, q: "買い物")
     end
     assert_equal expected_links, css_select(".history-entry").map { |row| row["href"] }
 

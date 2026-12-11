@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   root "top#show"
   get "history", to: "histories#index", as: :history
+  get "history/:id", to: "histories#show", as: :history_detail
   resources :tasks, only: [:index, :show, :new, :edit, :create, :update, :destroy]
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

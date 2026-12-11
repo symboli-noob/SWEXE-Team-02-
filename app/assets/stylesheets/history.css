@@ -84,6 +84,24 @@
 
 .history-back:is(:hover, :focus-visible) { background: #eef3f4; }
 
+.history-detail .task-detail-fields { grid-template-columns: minmax(0, 1fr); }
+.history-detail .history-back { justify-self: start; }
+
+.history-detail-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.history-detail-completed-at {
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.3rem;
+  background: #e8edef;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 26rem) {
   .history-entry {
     grid-template-columns: auto minmax(0, 1fr) auto;
