@@ -21,7 +21,7 @@ class TaskPhotoLocationTest < ActionDispatch::IntegrationTest
         title: "買い物", location: "駅前のスーパー", photo: photo_upload
       } }
     end
-    assert_redirected_to tasks_path
+    assert_redirected_to root_path
     task = Task.order(:id).last.reload
     assert_equal "駅前のスーパー", task.location
     assert_predicate task.photo, :attached?
@@ -33,7 +33,7 @@ class TaskPhotoLocationTest < ActionDispatch::IntegrationTest
 
   test "omitting both fields keeps them optional and shows fallback values" do
     post tasks_path, params: { task: { title: "散歩" } }
-    assert_redirected_to tasks_path
+    assert_redirected_to root_path
     task = Task.order(:id).last
     assert_not task.photo.attached?
     get task_path(task)
