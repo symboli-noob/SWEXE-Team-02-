@@ -41,19 +41,30 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "should create task" do
+  test "creating a task returns to Top with the notice and today's task" do
+    freeze_time
     assert_difference("Task.count", 1) do
       post tasks_url, params: {
         task: {
           title: "買い物",
           description: "牛乳を買う",
+          scheduled_at: Time.current,
           due_date: Date.current,
           priority: "high"
         }
       }
     end
 
-    assert_redirected_to tasks_url
+    assert_redirected_to root_url, status: :see_other
+    follow_redirect!
+    assert_response :success
+    assert_select "h1", text: "今日のやること"
+    assert_select "[role=status]", text: "タスクを登録しました"
+    assert_select ".task-card-link strong", text: "買い物", count: 1
+
+    assert_no_difference("Task.count") { get root_url }
+    assert_response :success
+    assert_select ".task-card-link strong", text: "買い物", count: 1
   end
 
   test "should not create task without title" do
