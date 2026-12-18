@@ -61,6 +61,10 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "今日のやること"
     assert_select "[role=status]", text: "タスクを登録しました"
     assert_select ".task-card-link strong", text: "買い物", count: 1
+
+    assert_no_difference("Task.count") { get root_url }
+    assert_response :success
+    assert_select ".task-card-link strong", text: "買い物", count: 1
   end
 
   test "should not create task without title" do
