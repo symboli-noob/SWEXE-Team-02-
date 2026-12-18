@@ -16,8 +16,8 @@ class TopTasksTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_equal "not_started", started.reload.status
-      assert_card_in "いま やること", started, active
-      assert_card_in "このあとの予定", upcoming
+      assert_card_in "いま やること", started, upcoming, active
+      assert_select "section > h2", text: "このあとの予定", count: 0
       assert_card_in "終わったこと", done
       assert_select "#task_#{yesterday.id}, #task_#{tomorrow.id}", count: 0
     end
@@ -50,7 +50,7 @@ class TopTasksTest < ActionDispatch::IntegrationTest
   test "changing a plan's status moves its card and persists when Top is reopened" do
     travel_to Time.zone.local(2026, 11, 20, 9) do
       task = Task.create!(title: "昼ごはんの準備", scheduled_at: 3.hours.from_now)
-      { in_progress: "いま やること", completed: "終わったこと", not_started: "このあとの予定" }.each do |status, heading|
+      { in_progress: "いま やること", completed: "終わったこと", not_started: "いま やること" }.each do |status, heading|
         patch task_path(task), params: { task: { status: status } }
         assert_redirected_to root_path
         assert_equal status.to_s, task.reload.status

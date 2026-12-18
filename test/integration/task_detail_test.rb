@@ -1,11 +1,11 @@
 require "test_helper"
 
 class TaskDetailTest < ActionDispatch::IntegrationTest
-  test "the three Top sections open the selected record even when task names match" do
+  test "the two Top sections open the selected record even when task names match" do
     travel_to Time.zone.local(2026, 11, 27, 9) do
       schedules = [
         [ "いま やること", 1.hour.ago, :not_started, "玄関の袋を持つ" ],
-        [ "このあとの予定", 2.hours.from_now, :not_started, "台所の袋を持つ" ],
+        [ "いま やること", 2.hours.from_now, :not_started, "台所の袋を持つ" ],
         [ "終わったこと", 2.hours.ago, :completed, "庭の袋を持つ" ]
       ]
       plans = schedules.map do |heading, time, status, memo|
