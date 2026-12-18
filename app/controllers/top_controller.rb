@@ -12,8 +12,7 @@ class TopController < ApplicationController
       @mode = :today
       today = Task.where(scheduled_at: @now.all_day).order(:scheduled_at, :id)
       finished, pending = today.partition(&:completed?)
-      current, upcoming = pending.partition { |task| task.in_progress? || task.scheduled_at <= @now }
-      @sections = [["いま やること", current], ["このあとの予定", upcoming], ["終わったこと", finished]]
+      @sections = [["いま やること", pending], ["終わったこと", finished]]
     end
   end
 end
